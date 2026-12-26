@@ -53,7 +53,7 @@ export let actions = {
       return
     man.energy -= item.energy
     popup.setAlert("A construction site has been started. To finish building your "+item.title+
-      ", gather the needed resources, go near the construction site, and press F. You can click on the site to see what is still needed.")
+      ", gather the needed resources, go near the construction site, and press F or click the Fling Button. You can click on the site to see what is still needed.")
   },
 
   build(item, pos, quantity){
@@ -579,12 +579,16 @@ export let actions = {
       board.bombs = board.bombs || []
       board.bombs.push(new Projectile("bomb", x+3,y+3,man.index))// offset by 3 to move bomb coordinates towards center of cell
     }
-    else if (backpack.removeItem("arrow", 1)){
+    else if (backpack.includesItem("arrow")){
       let id = toolbelt.tools.findIndex((e) => e === "bow")
       if (id !== -1){
+        backpack.removeItem("arrow", 1)
         board.arrows = board.arrows || []
         board.arrows.push(new Projectile("arrow", x+12,y+1,man.index))
         tutorial.checkAction("shoot")
+      }
+      else {
+        popup.setAlert("You must have a bow to shoot an arrow!")
       }
     }
   }

@@ -98,7 +98,7 @@ export let tutorial = {
 			},
 			{
 				title: "Build a raft",
-				text: "Build a raft along the beach. You will need logs and long grass."
+				text: "Build a raft along the beach. You will need logs and long grass. Follow instructions in the Build Menu."
 			},
 			{ 
 				title: "Explore the World",
@@ -128,7 +128,8 @@ export let tutorial = {
 			},
 			{
 				title: "Eat a Mushroom",
-				text: "Mushrooms give you 1000 health to counter snake bites. You grab them to your backpack. You can eat them by pressing M, or by pressing E if there is nothing else to eat."
+				text: "Mushrooms give you 1000 health to counter snake bites. You grab them to your backpack. You can eat them by pressing M, or by pressing E if there is nothing else to eat.",
+				mobileText: "Mushrooms give you 1000 health to counter snake bites. You grab them to your backpack. When clicking the eat button, mushrooms are eaten last."
 			},
 			{
 				title: "Build a Bone Shovel",
@@ -136,7 +137,7 @@ export let tutorial = {
 			},
 			{
 				title: "Find Clay",
-				text: "Find clay and dig it up by pressing G."
+				text: "Find clay and dig it up by pressing G or clicking the Grab button."
 			},
 			{
 				title: "Build a Campsite",
@@ -144,7 +145,8 @@ export let tutorial = {
 			},
 			{
 				title: "Push A Boulder",
-				text: "Push a boulder by holding SHIFT and pressing the arrow keys."
+				text: "Push a boulder by holding SHIFT and pressing the arrow keys. Boulders will only move to empty squares.",
+				mobileText: "Push a boulder by double tapping on one of the move buttons. Boulders will only move to empty squares."
 			},
 			{
 				title: "All Done!",

@@ -25,6 +25,7 @@ export const world = {
   frameRate: 12,
   noNight: false,
   growtime: 360,
-  nearMan: []
+  nearMan: [],
+  shiftHeld: false
   // resize() is attached in main.js to avoid circular deps (needs game + topbarHeight)
 }

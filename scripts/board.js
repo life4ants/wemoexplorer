@@ -403,25 +403,26 @@ export class Board {
       }
       popup.setMenu(output, "Items needed to complete:", "info")
     }
-    else if (game.isMobile){
-      
-      let mx = mouseX - active.x*25+12
-      let my = mouseY-topbarHeight - active.y*25+12
-      let keyCode
-      if (mx >= my){
-        if (mx+my <= 0) //up
-          keyCode = 38
-        else
-          keyCode = 39 //right
-      }
-      else {
-        if (mx+my <= 0)
-          keyCode = 37 //left
-        else
-          keyCode = 40 //down
-      }
-      keyHandler(keyCode)
-    } 
+    // this is for navigating by clicking anyway on the board. 
+    // Disabled because the boad recieves the click before the buttons do, resulting in double movement. 
+    // else if (game.isMobile){
+    //   let mx = mouseX - active.x*25+12
+    //   let my = mouseY-topbarHeight - active.y*25+12
+    //   let keyCode
+    //   if (mx >= my){
+    //     if (mx+my <= 0) //up
+    //       keyCode = 38
+    //     else
+    //       keyCode = 39 //right
+    //   }
+    //   else {
+    //     if (mx+my <= 0)
+    //       keyCode = 37 //left
+    //     else
+    //       keyCode = 40 //down
+    //   }
+    //   keyHandler(keyCode)
+    // } 
   }
 
   showNight(){

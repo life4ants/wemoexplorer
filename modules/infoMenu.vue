@@ -11,12 +11,16 @@
 <!-- Body -->
     <div v-if="type === 'manual'" class="modal-body">
     	<div class="accordion">
-			  <h6 class="acc-header open" id="acc-movement" @click="() => showPanel('movement')">
+			  <h6 class="acc-header" id="acc-movement" @click="() => showPanel('movement')">
 			    <span>Movement</span>
 			    <span class="acc-icon">+</span>
 			  </h6>
-			  <div class="acc-panel" style="height: 126px;">
-			    <p>Movement is accomplished using the arrow keys. On mobile, tap the translucent buttons on the sides of the screen.</p>
+			  <div v-if="isMobile"class="acc-panel">
+			    <p>Movement is accomplished by tapping the translucent buttons on the sides of the screen.</p>
+			    <p>To push a boulder, double tap the appropiate button instead of single tap.</p>
+			  </div>
+			  <div v-else class="acc-panel">
+			  	<p>Movement is accomplished using the arrow keys.</p>
 			    <p>Hold SHIFT and use arrows to push a boulder.</p>
 			    <p>You can click on a campsite to see what items are in it, or on a construction site to see what is needed to complete.</p>
 			  </div>
@@ -66,30 +70,31 @@
 			  <div class="acc-panel">
 		    	<p>These Icons will apear on the side bar when they are available. You can also do all the actions using the keyboard. 
 		    	<p><span><img src="images/build.png"></span>
-		      Click this or press B to open the Build menu. In the tutorial only the stone Ax and firepit are available. More items unlock in each level.</p>
+		      Build: Click this or press B to open the Build menu. In the tutorial only the stone Ax and firepit are available. More items unlock in each level.</p>
 		      <p><span><img src="images/chop.png"></span>
-		      Click this or press C to chop down a tree. You must have a stone Ax in your toolbelt.</p>
+		      Chop: Click this or press C to chop down a tree. You must have a stone Ax in your toolbelt.</p>
 		      <p><span><img src="images/dump.png"></span>
-		      Click this or press D to dump things from your packback, or drop tools in a campsite.</p>
+		      Dump: Click this or press D to dump things from your packback, or drop tools in a campsite.</p>
 		      <p><span><img src="images/eat.png"></span>
-		      Click this or press E to eat. You can eat berries and Apples straight from the tree. Veggies can only be eaten from a basket. Mushrooms are eaten from the backpack.</p>
+		      Eat: Click this or press E to eat. You can eat berries and Apples straight from the tree. Veggies can only be eaten from a basket. Mushrooms are eaten from the backpack.</p>
 		      <p><span><img src="images/feedFire.png"></span>
-		      Click this or press F to feed a fire in a firepit or campsite.</p>
+		      Feed Fire: Click this or press F to feed a fire in a firepit or campsite.</p>
 		      <p><span><img src="images/fling.png"></span>
-		      Click this or press F to add resources to a construction site.</p>
+		      Fling: Click this or press F to add resources to a construction site.</p>
 					<p><span><img src="images/grab.png"></span>
-					Click this or press G to grab resources from the ground, or get tools from a campsite.</p>
+					Grab: Click this or press G to grab resources from the ground, or get tools from a campsite.</p>
 					<p><span><img src="images/pick.png"></span>
-					Click this or press G to pick berries, apples, or veggies.</p>
+					Pick: Click this or press G to pick berries, apples, or veggies.</p>
 					<p><span><img src="images/jump.png"></span>
-					Click this or press J to board or unboard your raft.</p>
+					Jump on/off: Click this or press J to board or unboard your raft.</p>
 					<p><span><img src="images/sleepIcon.png"></span>
-					Click this or press S to go to sleep.</p>
+					Sleep: Click this or press S to go to sleep.</p>
 					<p><span><img src="images/wakeUp.png"></span>
-					Click this or press S to wake up.</p>
+					Wake Up: Click this or press S to wake up.</p>
 					<p><span><img src="images/cook.png"></span>
-		      Click this or press K to open the cooking Menu</p>
-		      <p>Press T to shoot an arrow</p>
+		      Cook: Click this or press K to open the cooking Menu</p>
+		      <p><span><img src="images/bow.png"></span>
+		      Throw/Shoot: Click this or press T to shoot an arrow</p>
 			  </div>
 			  <h6 class="acc-header" id="acc-food" @click="() => showPanel('food')">
 			    <span>Food</span>
@@ -177,6 +182,9 @@
 			showNext(){
 				return this.level === 0 ? this.step < tutorial.step : 
 				this.step < tutorial.questData[this.level].length-1
+			},
+			isMobile(){
+				return game.isMobile
 			}
 		},
 		mounted(){
@@ -185,8 +193,12 @@
 			if (this.type === "tutorial"){
 				this.updateText()
 			}
+			else if (this.type === "manual"){
+				this.showPanel("movement")
+				this.title = "How to Play" 
+			}
 			else
-				this.title = this.type === "manual" ? "How to Play" : "Welcome to Wemo Explorer"
+				this.title = "Welcome to Wemo Explorer"
 		},
 		methods: {
 			start(){

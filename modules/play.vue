@@ -67,9 +67,11 @@ module.exports = {
 	      {code: "F", active: false, id: "fling", src: "images/fling.png", title: "Fling (F)"},
 	      {code: "S", active: false, id: "sleep", src: "images/sleepIcon.png", title: "Go to Sleep (S)"},
         {code: "S", active: false, id: "wake", src: "images/wakeUp.png", title: "Wake up (S)"},
-	      {code: "K", active: false, id: "cook", src: "images/cook.png", title: "Cook (K)"}
+	      {code: "K", active: false, id: "cook", src: "images/cook.png", title: "Cook (K)"},
+        {code: "T", active: false, id: "throw", src: "images/bow.png", title: "Shoot Arrow (T)"}
 	    ],
-      volume: 0.4
+      volume: 0.4,
+      clickData: {time: 0, key: 0}
 		}
 	},
   methods: {
@@ -105,7 +107,17 @@ module.exports = {
     },
 
   	moveAction(keyCode){//responds to mobile buttons for moving
+      console.log("move key")
       if (!popup.show && !this.paused && !man.isAnimated){
+        const now = millis()
+        if ((now - this.clickData.time < 350) && this.clickData.key == keyCode){
+          world.shiftHeld = true
+        }
+        else {
+          world.shiftHeld = false
+          this.clickData.key = keyCode
+          this.clickData.time = now
+        }
         keyHandler(keyCode)
       }
     },
@@ -132,7 +144,8 @@ module.exports = {
         let basket = toolbelt.getContainer("basket")
         this.icons[4].active = ("berryTree" === cell.type && cell.apples.length > 0) ||
             ("berryBush" === cell.type && cell.berries.length > 0) ||
-             (basket && basket.includesItems(["berries", "veggies", "apples"]).length > 0 )
+             (basket && basket.includesItems(["berries", "veggies", "apples"]).length > 0 ) ||
+             backpack.includesItem("mushroom")
         //jump:
         this.icons[5].active = (man.isRiding && (active.landed || active.isBeside("dock") ||
               "river" === board.cells[active.x][active.y].type)) ||  (!man.isRiding && man.canMount() !== null)
@@ -152,6 +165,8 @@ module.exports = {
         this.icons[10].active = man.isSleeping
         // Cook:
         this.icons[11].active = board.buildings.length > 0
+        // Throw:
+        this.icons[12].active = backpack.includesItem("arrow")
       }
   	}
 	}

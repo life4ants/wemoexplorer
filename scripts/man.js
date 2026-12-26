@@ -145,7 +145,7 @@ export class Man {
       }
       if (newCell.tile.replace(/\d+$/, "") === "river" && newCell.type !== "steppingStones"){return}
       if (["boulder"].includes(newCell.type)){
-        if (keyIsDown(SHIFT) && helpers.withinBounds(this.x+x*2, this.y+y*2)){
+        if ((keyIsDown(SHIFT) || world.shiftHeld) && helpers.withinBounds(this.x+x*2, this.y+y*2)){
           let boulderCell = board.cells[this.x+x*2][this.y+y*2]
           if (stackable.includes(boulderCell.type)){
             board.cells[this.x+x*2][this.y+y*2] = {type: "boulder", tile: boulderCell.tile, revealed: boulderCell.revealed}
