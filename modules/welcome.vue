@@ -156,6 +156,8 @@ module.exports = {
       name: "",
       deleteMode: false,
       history: [
+        {version: "1.10.0", date: "Dec 25, 2026", value: 11000,
+          items: ["double tap to push boulders", "buttons to eat mushroom and shoot arrows"]},
         {version: "1.9.5", date: "April 11, 2026", value: 10905,
           items: ["bug fixes", "admin error page"]},
         {version: "1.9.4", date: "Feb 24, 2026", value: 10904,

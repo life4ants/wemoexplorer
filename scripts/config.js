@@ -1,12 +1,12 @@
 export const topbarHeight = 55
-export const version = 10905 // update this with each version publication
+export const version = 11000 // update this with each version publication
 export const dumpable = ["beach", "sand", "grass", "stump", "beachEdge", "grassBeach", "dock", "rockMiddle", "blank"]
 export const grabable = ["log", "stick", "rock", "longGrass", "clay", "bone", "logpile", "stickpile", "rockpile", "claypile", "bonepile", "arrowpile", "longGrasspile", "mushroom"]
 export const sleepable = ["beach", "sand", "grass", "beachEdge", "grassBeach", "dock", "longGrass", "rockMiddle", "campsite", "root"]
 export const buildable = ["sand", "grass", "beachEdge", "stump", "longGrass", "rockMiddle", "firepit", "root"]
 export const fordable = ["river5","river6","river7","river8","river9","river10","river11","river12","river17","river18"]
 export const seeThru = ["log", "bone", "steppingStones", "stick", "cactus", "berryBush", "star", "mushroom", "boulder", "palm", "flag"]
-export const stackable = //tiles boulders are allowed on, and see thru types can be put on in editor
+export const stackable = //tiles boulders are allowed on, and see thru types they can be put on in editor
   ["water", "beach", "sand", "grass", "beachEdge", "grassBeach", "dock", "rockMiddle", "sandpit", "river", "root", "stump", "blank"]
 export const nonWalkable = ["water", "river", "rockEdge", "firepit", "pit", "sandpit", "campsite", "construction"]
 export const options = {
