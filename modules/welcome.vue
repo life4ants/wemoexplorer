@@ -42,8 +42,9 @@
             </div>
           </div>
           <div class="links">
-            <a v-if="players.length > 0" @click="deleteMode = !deleteMode">{{deleteMode ? 'done deleting' : 'delete players'}}</a>
-            <a @click="page = 'history'">version history</a>
+            <a v-if="players.length > 0" @click="deleteMode = !deleteMode">{{deleteMode ? 'done deleting' : 'Delete Players'}}</a>
+            <a @click="page = 'recentGames'">Recent Games</a>
+            <a @click="page = 'history'">Version History</a>
           </div>
         </div>
 
@@ -71,6 +72,18 @@
           </div>
         </div>
 
+        <!-- RECENT GAMES -->
+        <div v-else-if="page === 'recentGames'" class="modal-body">
+          <h4>Recent Games:</h4>
+          <div v-for="g in recentGames" class="high-scores">
+            <h6 class="high-scores-name">{{g.player_name}}</h6>
+            <h6 class="high-scores-date">{{g.played_at}}</h6>
+            <h6 class="high-scores-time">{{g.game_name}}</h6>
+          </div>
+          <br>
+          <button @click="page = 'pickPlayer'">Back</button>
+        </div>
+
         <!-- HIGH SCORES -->
         <div v-else-if="page === 'highScores'" class="modal-body">
           <h4>High Scores for {{worlds[selected].name}}:</h4>
@@ -80,7 +93,7 @@
             <h6 class="high-scores-time">{{h.game_time}}</h6>
           </div>
           <br>
-          <button @click="exitHighScores">Back</button>
+          <button @click="page = 'pickGame'">Back</button>
         </div>
 
         <!-- PICK GAME -->
@@ -156,8 +169,9 @@ module.exports = {
       name: "",
       deleteMode: false,
       history: [
-        {version: "1.10.0", date: "Dec 25, 2026", value: 11000,
-          items: ["double tap to push boulders", "buttons to eat mushroom and shoot arrows"]},
+        {version: "1.10.0", date: "Dec 26, 2026", value: 11000,
+          items: ["double tap to push boulders", "buttons to eat mushroom and shoot arrows",
+          "Recent Games page"]},
         {version: "1.9.5", date: "April 11, 2026", value: 10905,
           items: ["bug fixes", "admin error page"]},
         {version: "1.9.4", date: "Feb 24, 2026", value: 10904,
@@ -223,6 +237,7 @@ module.exports = {
       ],
       whatsNew: [],
       highScores:{},
+      recentGames:{},
     }
   },
   props: [
@@ -231,6 +246,7 @@ module.exports = {
   mounted(){
     setTimeout(() => $("#grow").addClass("large"), 0)
     this.loadHighScores()
+    this.loadRecentGames()
     if (localStorage.wemoPlayers)
       this.players = JSON.parse(localStorage.wemoPlayers)
     if (this.players.length === 0){
@@ -289,13 +305,36 @@ module.exports = {
       }
     },
 
+    async loadRecentGames(){
+      try {
+        const response = await fetch('/api/games?limit=20');
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        const data = await response.json();
+
+        if (!data.success) {
+          console.error('Server error:', data.error);
+          return;
+        }
+
+        // data.highscores is an object like { "1": [...], "2": [...], ... }
+        this.recentGames = data.games;
+
+      } catch (err) {
+        console.error('Failed to fetch highscores:', err);
+        return
+      }
+      for (let g in this.recentGames){
+          const date = new Date(g.played_at+"Z").toLocaleString(
+              'en-US', { dateStyle: 'medium', timeStyle: 'short' })
+          g.played_at = date
+      }
+    },
+
     showHighScores(level){
       this.page = "highScores"
       this.selected = level
-    },
-
-    exitHighScores(){
-      this.page = "pickGame"
     },
 
     newPlayer(){
