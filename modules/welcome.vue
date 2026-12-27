@@ -197,6 +197,8 @@ module.exports = {
       error: "",
       deleteMode: false,
       history: [
+        {version: "1.10.1", date: "Dec 26, 2026", value: 11001,
+          items: ["Start Tutorial without adding name", "Edit profile name"]},
         {version: "1.10.0", date: "Dec 26, 2026", value: 11000,
           items: ["double tap to push boulders", "buttons to eat mushroom and shoot arrows",
           "Recent Games page"]},
