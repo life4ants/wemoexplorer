@@ -8,8 +8,39 @@
         </a>
           <h1>Wemo Explorer</h1>
         </div>
+
+        <!-- NEW USER -->
+        <div v-if="page === 'newUser'" class="modal-body center">
+          <button class="u-full-width welcome-buttons" @click="showManual">
+            <h4>How to Play</h4>
+          </button>
+          <button class="u-full-width welcome-buttons" @click="guestMode">
+            <h4>Start Tutorial</h4>
+          </button>
+          <button class="u-full-width welcome-buttons" @click="()=> addPlayer('newUser')">
+            <h4>Create Profile</h4>
+          </button>
+        </div>
+
+        <!-- NEW PLAYER -->
+        <div v-else-if="page === 'newPlayer'" class="modal-body center">
+          <h5>What is your name?</h5>
+          <input type="text" v-model="name" placeholder="enter name" maxlength="25" class="player-name" id="inputOne">
+          <button class="button-primary" id="etr" @click="newPlayer">Ok</button>
+          <button id="esc" @click="page = returnPage">Cancel</button>
+        </div>
+
+         <!-- EDIT PLAYER NAME-->
+        <div v-else-if="page === 'editPlayerName'" class="modal-body center">
+          <h5>What is your name?</h5>
+          <input type="text" v-model="name" placeholder="enter name" maxlength="25" class="player-name" id="inputOne">
+          <button class="button-primary" id="etr" @click="editPlayerName">Ok</button>
+          <span>{{error}}</span>
+          <button id="esc" @click="page = returnPage">Cancel</button>
+        </div>
+
         <!-- PICK PLAYER -->
-        <div v-if="page === 'pickPlayer'" class="modal-body">
+        <div v-else-if="page === 'pickPlayer'" class="modal-body">
           <div class="center whatsNew">
             <h5>Current version: {{history[0].version}}</h5>
             <h6>Published {{history[0].date}}</h6>
@@ -37,23 +68,15 @@
             <div v-for="(player, id) in players" @click="() => pickPlayer(id)" class="button-tiles-content clickable">
               {{player.name}}
             </div>
-            <div @click="addPlayer" class="button-tiles-content clickable">
+            <div @click="() => addPlayer('pickPlayer')" class="button-tiles-content clickable">
               <i>New Player</i>
             </div>
           </div>
           <div class="links">
             <a v-if="players.length > 0" @click="deleteMode = !deleteMode">{{deleteMode ? 'done deleting' : 'Delete Players'}}</a>
-            <a @click="page = 'recentGames'">Recent Games</a>
+            <a @click="showRecentGames">Recent Games</a>
             <a @click="page = 'history'">Version History</a>
           </div>
-        </div>
-
-        <!-- NEW PLAYER -->
-        <div v-else-if="page === 'newPlayer'" class="modal-body center">
-          <h5>What is your name?</h5>
-          <input type="text" v-model="name" placeholder="enter name" maxlength="25" class="player-name" id="inputOne">
-          <button class="button-primary" id="etr" @click="newPlayer">Start</button>
-          <button v-if="players.length > 0" id="esc" @click="page = 'pickPlayer'">Cancel</button>
         </div>
 
         <!-- HISTORY -->
@@ -98,12 +121,16 @@
 
         <!-- PICK GAME -->
         <div v-else-if="page === 'pickGame'" class="modal-body">
+          <h5>Welcome, {{currentPlayer.name}}!</h5>
           <div class="links">
-            <a @click="signout">not {{currentPlayer.name}}? sign out</a>
+            <a @click="signout">Sign Out</a>
+            <a @click="getNameMenu">Edit Name</a>
           </div>
-          <h6>{{currentPlayer.name}}, pick your player:</h6>
-          <img v-for="(pic, i) in characters" :src="pic" :key="i" @click="() => selectCharacter(i)"
-                :class="selected === i ? 'red-border' : 'no-border'" height="32" width="32">
+          <div> <h6>Pick your player:</h6>
+            <img v-for="(pic, i) in characters" :src="pic" :key="i" 
+              :class="selected === i ? 'red-border' : 'no-border'" height="32" width="32"
+              @click="() => selectCharacter(i)" >
+            </div>
           <h6>Pick the world you want to play in:</h6>
           <h6 class="left-header">Default Worlds:</h6>
           <div class="button-tiles">
@@ -167,6 +194,7 @@ module.exports = {
       worlds: [],
       customWorlds: [],
       name: "",
+      error: "",
       deleteMode: false,
       history: [
         {version: "1.10.0", date: "Dec 26, 2026", value: 11000,
@@ -238,22 +266,21 @@ module.exports = {
       whatsNew: [],
       highScores:{},
       recentGames:{},
+      returnPage: ''
     }
   },
   props: [
-    'startGame', 'edit', 'player', 'lastVisit'
+    'startGame', 'edit','lastVisit', "passedInPlayerIndex"
   ],
   mounted(){
     setTimeout(() => $("#grow").addClass("large"), 0)
-    this.loadHighScores()
-    this.loadRecentGames()
     if (localStorage.wemoPlayers)
       this.players = JSON.parse(localStorage.wemoPlayers)
     if (this.players.length === 0){
-      this.page = "newPlayer"
+      this.page = "newUser"
     }
-    if (this.player.index !== undefined) {
-      this.pickPlayer(this.player.index)
+    if (this.passedInPlayerIndex !== undefined) {
+      this.pickPlayer(this.passedInPlayerIndex)
     }
     if (this.lastVisit < this.history[0].value){
       for (let e of this.history){
@@ -268,8 +295,16 @@ module.exports = {
     }
   },
   methods: {
-    addPlayer(){
+    addPlayer(p){
+      this.returnPage = p
       this.page = "newPlayer"
+      this.name = ""
+      setTimeout(() => $("#inputOne").focus(), 0)
+    },
+
+    getNameMenu(){
+      this.returnPage = "pickGame"
+      this.page = "editPlayerName"
       this.name = ""
       setTimeout(() => $("#inputOne").focus(), 0)
     },
@@ -307,7 +342,7 @@ module.exports = {
 
     async loadRecentGames(){
       try {
-        const response = await fetch('/api/games?limit=20');
+        const response = await fetch('/api/games?limit=12');
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
@@ -317,24 +352,27 @@ module.exports = {
           console.error('Server error:', data.error);
           return;
         }
-
-        // data.highscores is an object like { "1": [...], "2": [...], ... }
-        this.recentGames = data.games;
+        this.recentGames = data.games
 
       } catch (err) {
-        console.error('Failed to fetch highscores:', err);
+        console.error('Failed to fetch recent games:', err);
         return
       }
-      for (let g in this.recentGames){
-          const date = new Date(g.played_at+"Z").toLocaleString(
+      for (let g = 0; g < this.recentGames.length; g++){
+          let date = new Date(this.recentGames[g].played_at+"Z").toLocaleString(
               'en-US', { dateStyle: 'medium', timeStyle: 'short' })
-          g.played_at = date
+          this.recentGames[g].played_at = date
       }
     },
 
     showHighScores(level){
       this.page = "highScores"
       this.selected = level
+    },
+
+    showRecentGames(){
+      this.loadRecentGames()
+      this.page = "recentGames"
     },
 
     newPlayer(){
@@ -351,7 +389,45 @@ module.exports = {
       }
     },
 
+    editPlayerName(){
+      let name = this.name.trim().slice(0, 25)
+      if (name.length > 0){
+        this.players[this.currentPlayer.index].name = name
+        this.players[this.currentPlayer.index].verified = false
+        localStorage.setItem("wemoPlayers", JSON.stringify(this.players))
+        this.name = ""
+        this.pickPlayer(this.currentPlayer.index)
+        this.postName()
+      }
+    },
+
+    async postName(){
+      const payload = {userId: this.currentPlayer.userId, name: this.currentPlayer.name}
+      try {
+        const response = await fetch('/api/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          // Try to read error message from server
+          let errorDetail = '';
+          try {
+            const errBody = await response.json();
+            errorDetail = errBody.error || errBody.message || `status ${response.status}`;
+          } catch {
+            errorDetail = await response.text().catch(() => `status ${response.status}`);
+          }
+          throw new Error(`POST failed: ${errorDetail}`);
+        }
+      }catch (err) {
+        console.error("Failed to save name:", err);
+      }
+    },
+
     pickPlayer(id){
+      this.loadHighScores()
       let p = this.players[id]
       p.index = id   // player not created with an index, must get one somehow
       this.selected = p.character || 0
@@ -462,11 +538,33 @@ module.exports = {
 
     selectCharacter(id){
       this.selected = id
+    },
+
+    showManual(){
+      popup.setInfo("manual")
+    },
+
+    guestMode(){
+      this.name = "guest"
+      this.newPlayer()
+      this.pickGame('default', 0, 0)
     }
+
   }
 }
 </script>
 <style>
+  .welcome-buttons{
+    background-color: #ddd;
+    height: auto;
+    margin: 5px;
+  }
+
+  .welcome-buttons h4{
+    margin: 0 !important;
+    font-family: "Raleway", "HelveticaNeue", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
   .logo {
     height: 40px;
     margin-right: 30px;

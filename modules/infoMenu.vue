@@ -208,6 +208,7 @@
 			},
 
 			manual(){
+				this.showPanel("movement")
 				this.title = "How to Play"
 				popup.setInfo("manual")
 			},

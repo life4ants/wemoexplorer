@@ -296,7 +296,7 @@ function playLoop() {
   topbar.display()
   msgs.display()
   if ((man.energy <= 0 || man.health <= 0) && !man.isAnimated)
-    popup.gameOver()
+    game.failLevel()
 }
 
 // p5.js event callbacks

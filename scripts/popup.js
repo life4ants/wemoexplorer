@@ -28,11 +28,12 @@ export var popup = new Vue({
             :close="close"
           ></build-menu>
 
-          <alert-menu v-else-if="['alert', 'gameOver'].includes(type)" 
+          <alert-menu v-else-if="['alert', 'callbackAlert', 'largeAlert'].includes(type)" 
             :type="type"
             :title="title"
             :close="close"
-            :exit="exit"
+            :content="content"
+            :callback="callback"
           ></alert-menu>
 
           <info-menu v-else-if="['manual', 'tutorial', 'welcome'].includes(type)" 
@@ -40,7 +41,7 @@ export var popup = new Vue({
             :close="close"
           ></info-menu>
 
-          <select-menu v-else-if="['input', 'getSize', 'pickBombs', 'fileUpload', 'download'].includes(type)" 
+          <select-menu v-else-if="['input', 'getSize', 'pickBombs', 'fileUpload', 'download', 'getName'].includes(type)" 
             :type="type"
             :title="title"
             :inputValue="inputValue"
@@ -87,6 +88,7 @@ export var popup = new Vue({
       title: "",
       actionTitle: "",
       type: "",
+      content: "",
       selected: null,
       showOptions: [],
       selectId: null,
@@ -137,7 +139,7 @@ export var popup = new Vue({
           this.close(); break
         case "resize":
           editor.resizeWorld(Number(this.inputValue.cols),Number(this.inputValue.rows))
-          this.close()
+          this.close(); break
       }
     },
 
@@ -324,15 +326,17 @@ export var popup = new Vue({
       noLoop()
     },
 
-    setInput(title, actionTitle, type){
+    setInput(title, actionTitle, type){ 
+      // title: header text 
+      // actionTitle: flag for popup.action() 
       $(window).scrollTop(0).scrollLeft(0)
-      this.title = title // header text
-      this.actionTitle = actionTitle // flag for popup.action() 
-      this.size = type === "getSize" || actionTitle === "callback" ? "popup-center" : "popup-tiny"
+      this.title = title 
+      this.actionTitle = actionTitle  
+      this.size = ["getSize", "getName"].includes(type) || actionTitle === "callback" ? "popup-center" : "popup-tiny"
       this.type = type
       this.show = true
-      if (["input", "getSize", "pickBombs", "download"].includes(type)){
-        this.inputValue = type === "input" ? {text: ""} : 
+      if (["input", "getSize", "getName", "pickBombs", "download"].includes(type)){
+        this.inputValue = ["input", "getName"].includes(type) ? {text: ""} : 
           type === "download" ? {type: "custom", level: 10, name: board.name} :
           {cols: Math.floor((window.innerWidth)/25), 
           rows: Math.floor((window.innerHeight)/25)}
@@ -350,36 +354,12 @@ export var popup = new Vue({
       noLoop()
     },
 
-    gameOver(){
-      board.gameOver = true
+    setAlert(title, type = "alert", content = ""){
       this.show = true
-      this.title = "Game Over!!"
-      this.size = "popup-center"
-      this.type = "gameOver"
-      sounds.play("lose")
-      game.postGame("failed")
-      noLoop()
-    },
-
-    exit(){
-      game.exit()
-    },
-
-    close(){
-      if (this.queueTutorial){
-        this.setInfo("tutorial")
-        return
-      }
-      this.show = false
-      this.type = ""
-      loop()
-    },
-
-    setAlert(content){
-      this.show = true
-      this.title = content
-      this.type = "alert"
-      this.size = content.length > 27 ? "popup-center" : "popup-tiny"
+      this.title = title
+      this.content = content
+      this.type = type
+      this.size = content.length > 27 || type === "callbackAlert" ? "popup-center" : "popup-tiny"
       noLoop()
     },
 
@@ -396,6 +376,20 @@ export var popup = new Vue({
         }
         this.close()
       }
+    },
+
+    close(){
+      if (this.queueTutorial){
+        if (board.level === 0 && game.currentPlayer.name === "guest" && this.type === "largeAlert"){
+          this.setInput("Enter your name to save the game:", "", "getName")
+        }
+        else
+          this.setInfo("tutorial")
+        return
+      }
+      this.show = false
+      this.type = ""
+      loop()
     }
   }
 })

@@ -5,6 +5,11 @@
       <h6>{{title}}</h6>
       <input type="text" v-model="inputValue.text" id="inputOne">
     </div>
+    <div v-else-if="'getName' === type" class="modal-header">
+      <h6>{{title}}</h6>
+      <input type="text" v-model="inputValue.text" maxlength="25" id="inputOne" style="width:100%">
+      <p>{{errorText}}</p>
+    </div>
     <div v-else-if="'fileUpload' === type" class="modal-header">
       <h6>{{title}}</h6>
       <input type="file" @change="readFilePath" id="inputOne">
@@ -41,7 +46,7 @@
 
  <!-- Footer -->
  		<div class="modal-footer">
-      <button type="button" id="esc" @click="close">Cancel</button>
+      <button v-if="type !== 'getName'" type="button" id="esc" @click="close">Cancel</button>
       <button type="button" class="button-primary" id="etr" @click="callAction">Ok</button>
     </div>
 	</div>
@@ -56,7 +61,8 @@
         text: "",
         done: false,
         outputMessage: ""
-      }
+      },
+      errorText: ""
     }
   },
   methods: {
@@ -108,6 +114,20 @@
         a.click()
         URL.revokeObjectURL(url)
         this.close()
+      }
+      else if (this.type === "getName"){
+        let name = this.inputValue.text.trim().slice(0, 25)
+          if (name !== "guest" && name.length > 1){
+            let players = JSON.parse(localStorage.wemoPlayers)
+            players[game.currentPlayer.index].name = name
+            players[game.currentPlayer.index].verified = false
+            game.currentPlayer = players[game.currentPlayer.index]
+            localStorage.setItem("wemoPlayers", JSON.stringify(players))
+            this.callback()
+            this.close()
+          }
+          else
+            this.errorText = "name must be at least 2 letters long and cannot be 'guest'"
       }
       else
         this.action()

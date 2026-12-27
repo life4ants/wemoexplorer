@@ -6,12 +6,12 @@
     </div>
 
 <!-- Body -->
-    <div v-if="type === 'gameOver'" class="modal-body">
-      <p>Your energy and/or health reached 0, and you died.</p>
+    <div v-if="type !== 'alert'" class="modal-body">
+      <p>{{content}}</p>
     </div>
  <!-- Footer -->
- 		<div v-if="'gameOver' === type" class="modal-footer">
-      <button type="button" id="etr" @click="exit">Ok</button>
+ 		<div v-if="'callbackAlert' === type" class="modal-footer">
+      <button type="button" id="etr" @click="callback">Ok</button>
     </div>
     <div v-else class="modal-footer">
       <button type="button" id="etr" @click="close">Ok</button>
@@ -20,6 +20,6 @@
 </template>
 <script>
 	module.exports = {
-		props: ['type', 'title', 'close', 'exit'],
+		props: ['type', 'title', 'close', 'content', 'callback'],
 	}
 </script>

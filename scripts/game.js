@@ -20,7 +20,7 @@ export var game = new Vue({
     <div>
       <welcome-menu v-if="mode === 'welcome'" 
         :startGame="startGame"
-        :player="currentPlayer" 
+        :passedInPlayerIndex="currentPlayer.index"
         :edit="edit" 
         :lastVisit="lastVisit">
       </welcome-menu>
@@ -73,7 +73,7 @@ export var game = new Vue({
       }
     })
     let resetLevel = false // change this to force people to do the tutorial again
-    let reloadPlayers = true // change this to change all players to unverified
+    let reloadPlayers = false // change this to change all players to unverified
     this.lastVisit = Number(localStorage.wemoUpToDate ?? 1012011)
 
     if (this.lastVisit === version)
@@ -135,7 +135,7 @@ export var game = new Vue({
             localStorage.setItem("wemoPlayers", JSON.stringify(p))
           }
         }
-        else if (board.level > 0)
+        else if (board.wemoMins > 150)
           this.saveGame()
       }
       this.mode = "welcome"
@@ -248,7 +248,8 @@ export var game = new Vue({
       localStorage.setItem("wemoGame"+gameId, JSON.stringify(
         Object.assign({man: man.export(), backpack: backpack.export(), toolbelt: toolbelt.export()}, board.export())
       ))
-      this.postGame("inProgress")
+      if (board.level > 0)
+        this.postGame("inProgress")
     },
 
     async postGame(status){
@@ -309,7 +310,7 @@ export var game = new Vue({
             sounds.setMusic(true)
           popup.close()
         }
-        else {
+        else if (!popup.show){
           popup.type = "gamePaused"
           popup.size = "popup-tiny"
           popup.show = true
@@ -333,6 +334,17 @@ export var game = new Vue({
       viewport.update(true)
     },
 
+    failLevel(){
+      board.gameOver = true
+      sounds.play("lose")
+      noLoop()
+      popup.callback = () => {
+        this.postGame("failed")
+        this.exit()
+      }
+      popup.setAlert("Game Over!", "callbackAlert", "Your energy and/or health reached 0, and you died.")
+    },
+
     finishLevel(){
       board.gameOver = true
       let level = this.currentPlayer.unlockedLevel
@@ -345,8 +357,8 @@ export var game = new Vue({
       sounds.play("win")
       if (board.level < 2)
         popup.queueTutorial = true
-      popup.setAlert("ROH RAH RAY! You won!!\nYou finished the level in "+(round(board.wemoMins/60)-2)+" wemo hours.")
-      this.postGame("completed")
+      popup.callback = () => this.postGame("completed")
+      popup.setAlert("ROH RAH RAY! You won!!", "largeAlert", "You finished the level in "+(round(board.wemoMins/60)-2)+" wemo hours.")
     }
   }
 })

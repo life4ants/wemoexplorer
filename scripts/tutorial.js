@@ -228,11 +228,6 @@ export let tutorial = {
 		this.step = 0
 		this.level = min(board.level, 4)
 		this.revealCount = board.revealCount
-		if (this.level === 0){
-			this.req = {up: true, down: true, right: true, left: true, count: 4}
-			this.xbound = 9
-			this.ybound = 9
-		}
 		if (board.questList){
 			for (let i = 0; i < board.questList.length; i++){
 				this.questData[this.level][i].completed = board.questList[i]
@@ -244,6 +239,11 @@ export let tutorial = {
 			for (let i = 0; i < this.questData[this.level].length; i++){
 				this.questData[this.level][i].completed = false
 			}
+		}
+		if (this.level === 0){
+			this.req = {up: true, down: true, right: true, left: true, count: 4}
+			this.xbound = this.step === 0 ? 9 : this.step === 1 ? 12 : board.cols
+			this.ybound = this.step === 0 ? 9 : this.step === 1 ? 12 : board.rows
 		}
 	},
 
